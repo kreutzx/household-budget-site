@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RumahBudget — Anggaran Keluarga Renaldy</title>
+<meta name="description" content="RumahBudget: anggaran rumah tangga Keluarga Renaldy — 6 halaman, 9 alat, 8 kategori, 4 grafik, 48 transaksi. Semua berjalan lokal, tanpa jaringan.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <span class="brand-mark" aria-hidden="true">Rp</span>
+    <span class="brand-name">RumahBudget</span>
+    <span class="brand-sub">Keluarga Renaldy · 4 anggota</span>
+  </a>
+  <nav class="mainnav" aria-label="Halaman utama">
+    <a href="#/" data-nav="dashboard">Dasbor</a>
+    <a href="#/transaksi" data-nav="transactions">Transaksi</a>
+    <a href="#/anggaran" data-nav="budgets">Anggaran</a>
+    <a href="#/tujuan" data-nav="goals">Tujuan Tabungan</a>
+    <a href="#/tagihan" data-nav="bills">Tagihan</a>
+    <a href="#/laporan" data-nav="reports">Laporan</a>
+  </nav>
+  <div class="month-switch" role="group" aria-label="Pilih bulan">
+    <button id="month-prev" type="button" aria-label="Bulan sebelumnya">‹</button>
+    <span id="month-label">November 2026</span>
+    <button id="month-next" type="button" aria-label="Bulan berikutnya">›</button>
+  </div>
+</header>
+
+<main id="app" aria-live="polite"></main>
+
+<footer class="sitefoot">
+  <p><strong>RumahBudget</strong> — anggaran rumah tangga Keluarga Renaldy. Semua data tersimpan di
+  peramban Anda (localStorage); tidak ada data yang dikirim ke mana pun, tidak ada jaringan.</p>
+  <p class="foot-counts" id="foot-counts"></p>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
