@@ -182,4 +182,24 @@ canvas.chart { display: block; max-width: 100%; }
   .form-grid .span2 { grid-column: span 1; }
   .toolbar .field.narrow { flex: 1 1 45%; }
   .hide-phone { display: none; }
+  .cal-day { min-height: 52px; }
+  .cal-bill { display: none; }
+  .cal-bill:first-of-type { display: block; }
 }
+
+/* Kalender tagihan (halaman Tagihan) */
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; }
+.cal-head { font-size: 12px; font-weight: 700; text-align: center; color: var(--muted); padding: 4px 0; }
+.cal-day {
+  min-height: 74px; border: 1px solid #e7e0cd; border-radius: 8px; padding: 5px 6px;
+  background: #fffdf6; display: flex; flex-direction: column; gap: 3px;
+}
+.cal-day.empty { background: transparent; border-color: transparent; }
+.cal-day.today { border-color: var(--gold, #c98a12); box-shadow: inset 0 0 0 1px var(--gold, #c98a12); }
+.cal-num { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.cal-bill {
+  font-size: 10.5px; line-height: 1.3; border-radius: 4px; padding: 2px 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cal-bill.paid { background: #e2f2e6; color: #14532d; }
+.cal-bill.due { background: #fbe3e1; color: #8c1d18; font-weight: 700; }

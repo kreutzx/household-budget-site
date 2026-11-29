@@ -80,6 +80,30 @@ export const SEED_TRANSACTIONS = [
   { id: 'o16', date: '2026-10-27', note: 'Iuran RT + keamanan', category: 'rumah', amount: 75000 },
   { id: 'o17', date: '2026-10-28', note: 'Obat & vitamin', category: 'kesehatan', amount: 164000 },
   { id: 'o18', date: '2026-10-30', note: 'Belanja akhir bulan', category: 'belanja', amount: 428000 },
+  // ---- September 2026 ----
+  { id: 's01', date: '2026-09-01', note: 'Gaji Rendy (toko online)', category: 'pendapatan', amount: -12500000 },
+  { id: 's02', date: '2026-09-01', note: 'Gaji istri (guru)', category: 'pendapatan', amount: -6000000 },
+  { id: 's03', date: '2026-09-01', note: 'Sewa rumah September', category: 'rumah', amount: 2500000 },
+  { id: 's04', date: '2026-09-03', note: 'Belanja bulanan — supermarket', category: 'belanja', amount: 2100000 },
+  { id: 's05', date: '2026-09-05', note: 'SPP anak pertama + kedua', category: 'pendidikan', amount: 1150000 },
+  { id: 's06', date: '2026-09-06', note: 'Token listrik + air PDAM', category: 'listrik', amount: 578000 },
+  { id: 's07', date: '2026-09-08', note: 'Belanja mingguan — pasar', category: 'belanja', amount: 720000 },
+  { id: 's08', date: '2026-09-10', note: 'Usaha sampingan — penjualan aksesoris', category: 'pendapatan', amount: -1200000 },
+  { id: 's09', date: '2026-09-11', note: 'Servis AC kamar', category: 'rumah', amount: 450000 },
+  { id: 's10', date: '2026-09-12', note: 'Makan keluarga besar — rumah makan Padang', category: 'makan', amount: 640000 },
+  { id: 's11', date: '2026-09-14', note: 'Bensin + ojek online', category: 'transport', amount: 410000 },
+  { id: 's12', date: '2026-09-15', note: 'Belanja mingguan — sayur & daging', category: 'belanja', amount: 630000 },
+  { id: 's13', date: '2026-09-17', note: 'Les privat matematika', category: 'pendidikan', amount: 400000 },
+  { id: 's14', date: '2026-09-19', note: 'Bioskop + streaming', category: 'hiburan', amount: 378000 },
+  { id: 's15', date: '2026-09-20', note: 'Servis mobil ringan (aki baru)', category: 'transport', amount: 850000 },
+  { id: 's16', date: '2026-09-21', note: 'Belanja dapur & gas', category: 'belanja', amount: 779000 },
+  { id: 's17', date: '2026-09-22', note: 'Iuran RT + keamanan', category: 'rumah', amount: 75000 },
+  { id: 's18', date: '2026-09-23', note: 'Kontrol gigi anak pertama', category: 'kesehatan', amount: 350000 },
+  { id: 's19', date: '2026-09-24', note: 'Pulsa & paket data keluarga', category: 'listrik', amount: 200000 },
+  { id: 's20', date: '2026-09-25', note: 'Kado ulang tahun ibu', category: 'hiburan', amount: 300000 },
+  { id: 's21', date: '2026-09-26', note: 'Beli buku & alat tulis', category: 'pendidikan', amount: 186000 },
+  { id: 's22', date: '2026-09-27', note: 'Obat & vitamin', category: 'kesehatan', amount: 145000 },
+  { id: 's23', date: '2026-09-28', note: 'Beli sepatu lari istri', category: 'belanja', amount: 259000 },
 ];
 
 // Tujuan tabungan: target dan saldo yang sudah terkumpul.
@@ -88,6 +112,8 @@ export const SEED_GOALS = [
   { id: 'g2', name: 'Liburan Keluarga', target: 12000000, saved: 7800000, note: 'Liburan ke Yogyakarta, Juni 2027' },
   { id: 'g3', name: 'DP Motor Baru', target: 15000000, saved: 9200000, note: 'Ganti motor lama yang sering mogok' },
   { id: 'g4', name: 'Renovasi Dapur', target: 8000000, saved: 2100000, note: 'Ganti kompor + rak piring baru' },
+  { id: 'g5', name: 'Tabungan Pendidikan Anak', target: 25000000, saved: 6400000, note: 'Untuk masuk SMP anak pertama, 2028' },
+  { id: 'g6', name: 'Dana Lebaran & THR', target: 6000000, saved: 1750000, note: 'Mudik + THR asisten rumah tangga, 2027' },
 ];
 
 // Tagihan berulang: jatuh tempo tiap bulan, status bayar untuk November 2026.
@@ -100,6 +126,8 @@ export const SEED_BILLS = [
   { id: 'b6', name: 'Langganan streaming', amount: 158000, dueDay: 18, paid: true, paidDate: '2026-11-18', note: 'Netflix + Spotify keluarga' },
   { id: 'b7', name: 'Iuran RT + keamanan', amount: 75000, dueDay: 22, paid: true, paidDate: '2026-11-22', note: 'Dibayar ke bendahara RT' },
   { id: 'b8', name: 'Asuransi pendidikan anak', amount: 425000, dueDay: 28, paid: false, paidDate: null, note: 'Premi bulanan, jatuh tempo 28 Nov' },
+  { id: 'b9', name: 'Pulsa & paket data (4 nomor)', amount: 200000, dueDay: 3, paid: true, paidDate: '2026-11-03', note: 'Paket data keluarga sebulan' },
+  { id: 'b10', name: 'Arisan RT', amount: 100000, dueDay: 20, paid: true, paidDate: '2026-11-20', note: 'Arisan ibu-ibu RT 05, putaran ke-8' },
 ];
 
 // Ringkasan Juni–Oktober 2026 untuk grafik tren (dihitung dari data bulanan keluarga).
@@ -107,6 +135,6 @@ export const MONTHLY_HISTORY = [
   { month: '2026-06', label: 'Jun 26', income: 18200000, spent: 13980000 },
   { month: '2026-07', label: 'Jul 26', income: 19700000, spent: 15240000 },
   { month: '2026-08', label: 'Agu 26', income: 19100000, spent: 14750000 },
-  { month: '2026-09', label: 'Sep 26', income: 19700000, spent: 14120000 },
-  { month: '2026-10', label: 'Okt 26', income: 19450000, spent: 13896000 },
+  { month: '2026-09', label: 'Sep 26', income: 19700000, spent: 13100000 },
+  { month: '2026-10', label: 'Okt 26', income: 19450000, spent: 11988000 },
 ];

@@ -5,7 +5,7 @@ import {
   state, CATEGORIES, INCOME_SOURCES, MONTH_LABELS, fmt, fmtShort, fmtDate, pct,
   monthIncome, monthSpent, totalIncome, totalBudget, categoryRows, topCategory,
   totalGoalsSaved, totalGoalsTarget, unpaidBills, unpaidBillsTotal, billsPaidTotal,
-  historyWithCurrent, monthTransactions, transactionCount, categoryById,
+  historyWithCurrent, monthTransactions, transactionCount, categoryById, categorySpent,
 } from './store.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
@@ -17,7 +17,8 @@ function summaryCards(month) {
   const spent = monthSpent(month);
   const left = income - spent;
   const budget = totalBudget();
-  const prev = month === '2026-11' ? monthSpent('2026-10') : null;
+  const PREV = { '2026-11': ['2026-10', 'Oktober'], '2026-10': ['2026-09', 'September'] };
+  const prev = PREV[month] ? monthSpent(PREV[month][0]) : null;
   const diff = prev === null ? null : spent - prev;
   return `
   <section class="grid cards-4" aria-label="Ringkasan bulan">
@@ -27,8 +28,8 @@ function summaryCards(month) {
     <div class="card"><span class="kicker">Pengeluaran</span>
       <p class="big num">${fmt(spent)}</p>
       ${diff === null
-        ? '<p class="muted">dari 30 transaksi bulan ini</p>'
-        : `<p class="delta ${diff <= 0 ? 'up' : 'down'}">${diff <= 0 ? '▼' : '▲'} ${fmt(Math.abs(diff))} vs Oktober</p>`}</div>
+        ? `<p class="muted">dari ${monthTransactions(month).length} transaksi bulan ini</p>`
+        : `<p class="delta ${diff <= 0 ? 'up' : 'down'}">${diff <= 0 ? '▼' : '▲'} ${fmt(Math.abs(diff))} vs ${PREV[month][1]}</p>`}</div>
     <div class="card"><span class="kicker">Sisa / Ditabung</span>
       <p class="big num">${fmt(left)}</p>
       <p class="delta up">${pct(left, income)}% dari pemasukan disisihkan</p></div>
@@ -80,6 +81,44 @@ function billsDueSoon() {
       <button class="btn small" data-pay-bill="${b.id}" type="button">Tandai lunas</button></span></li>`).join('');
 }
 
+// Skor kesehatan anggaran (0–100), dihitung dari data bulan berjalan:
+// tabungan (maks 40), tagihan lunas (maks 30), kategori dalam anggaran (maks 30).
+function healthScore(month) {
+  const income = monthIncome(month);
+  const spent = monthSpent(month);
+  const saveRate = income > 0 ? ((income - spent) / income) * 100 : 0;
+  const savingsPts = Math.min(40, Math.round(saveRate * 0.8));
+  const paidCount = state.bills.filter((b) => b.paid).length;
+  const billsPts = Math.round(30 * (state.bills.length ? paidCount / state.bills.length : 0));
+  const rows = categoryRows(month);
+  const within = rows.filter((r) => r.spent <= r.budget).length;
+  const budgetPts = Math.round(30 * (rows.length ? within / rows.length : 0));
+  return {
+    total: savingsPts + billsPts + budgetPts,
+    saveRate: Math.round(saveRate), savingsPts,
+    paidCount, billsTotal: state.bills.length, billsPts,
+    within, catsTotal: rows.length, budgetPts,
+  };
+}
+
+function healthCard(month) {
+  const h = healthScore(month);
+  const band = h.total >= 75 ? 'Sehat' : h.total >= 55 ? 'Cukup' : 'Perlu perhatian';
+  const cls = h.total >= 75 ? '' : h.total >= 55 ? 'amber' : 'red';
+  return `
+      <section class="card" aria-label="Skor kesehatan anggaran">
+        <h2>Skor Kesehatan Anggaran</h2>
+        <p class="big num">${h.total} <small>/ 100 · ${band}</small></p>
+        <div class="bar-track"><div class="bar-fill ${cls}" style="width:${h.total}%"></div></div>
+        <ul class="list" style="margin-top:10px">
+          <li><span>Menabung ${h.saveRate}% pemasukan</span><strong>${h.savingsPts}/40 poin</strong></li>
+          <li><span>Tagihan lunas ${h.paidCount} dari ${h.billsTotal}</span><strong>${h.billsPts}/30 poin</strong></li>
+          <li><span>Kategori dalam anggaran ${h.within} dari ${h.catsTotal}</span><strong>${h.budgetPts}/30 poin</strong></li>
+        </ul>
+        <p class="muted">Skor naik kalau tabungan ≥50% pemasukan, semua tagihan lunas, dan tidak ada kategori yang lewat anggaran.</p>
+      </section>`;
+}
+
 export function renderDashboard() {
   const month = state.month;
   const top = topCategory(month);
@@ -103,7 +142,7 @@ export function renderDashboard() {
         <h2>Tujuan Tabungan</h2>
         <p class="big num">${fmt(totalGoalsSaved())} <small>dari ${fmt(totalGoalsTarget())}</small></p>
         <div class="bar-track"><div class="bar-fill" style="width:${goalsPct}%"></div></div>
-        <p class="muted">${goalsPct}% dari semua target tercapai · 4 tujuan aktif</p>
+        <p class="muted">${goalsPct}% dari semua target tercapai · ${state.goals.length} tujuan aktif</p>
         <p><a href="#/tujuan">Lihat tujuan →</a></p>
       </section>
       <section class="card" aria-label="Tagihan jatuh tempo">
@@ -112,6 +151,7 @@ export function renderDashboard() {
         <ul class="list">${billsDueSoon()}</ul>
         <p><a href="#/tagihan">Semua tagihan →</a></p>
       </section>
+      ${healthCard(month)}
     </div>
   </div>
   <div class="grid two-col" style="margin-top:14px">
@@ -253,7 +293,7 @@ export function renderGoals() {
   <div class="page-head">
     <div><h1>Tujuan Tabungan</h1>
       <p class="lede">${fmt(totalGoalsSaved())} terkumpul dari target total ${fmt(totalGoalsTarget())}
-      (${pct(totalGoalsSaved(), totalGoalsTarget())}%) · 4 tujuan aktif keluarga.</p></div>
+      (${pct(totalGoalsSaved(), totalGoalsTarget())}%) · ${state.goals.length} tujuan aktif keluarga.</p></div>
   </div>
   <div class="grid cards-2">${cards}</div>`;
 }
@@ -279,7 +319,35 @@ export function renderBills() {
       <p class="lede">${state.bills.length} tagihan tiap bulan · total ${fmt(state.bills.reduce((s, b) => s + b.amount, 0))} ·
       sudah dibayar ${fmt(billsPaidTotal())}, belum ${fmt(unpaidBillsTotal())}.</p></div>
   </div>
+  ${state.month === '2026-11' ? billCalendar() : ''}
   <section class="card" aria-label="Daftar tagihan">${rows}</section>`;
+}
+
+// Kalender November 2026: tiap tanggal jatuh tempo ditandai tagihannya —
+// hijau sudah lunas, merah belum dibayar.
+function billCalendar() {
+  const firstDay = new Date(2026, 10, 1).getDay(); // 0 = Minggu
+  const daysInMonth = 30;
+  const byDay = new Map();
+  for (const b of state.bills) {
+    if (!byDay.has(b.dueDay)) byDay.set(b.dueDay, []);
+    byDay.get(b.dueDay).push(b);
+  }
+  const cells = [];
+  const heads = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  for (const h of heads) cells.push(`<div class="cal-head">${h}</div>`);
+  for (let i = 0; i < firstDay; i++) cells.push('<div class="cal-day empty"></div>');
+  for (let d = 1; d <= daysInMonth; d++) {
+    const bills = byDay.get(d) || [];
+    const chips = bills.map((b) => `<span class="cal-bill ${b.paid ? 'paid' : 'due'}" title="${esc(b.name)} — ${fmt(b.amount)}">${esc(b.name.split(' ')[0])} ${fmtShort(b.amount)}</span>`).join('');
+    cells.push(`<div class="cal-day${d === 26 ? ' today' : ''}"><span class="cal-num">${d}</span>${chips}</div>`);
+  }
+  return `
+  <section class="card" style="margin-bottom:14px" aria-label="Kalender tagihan November 2026">
+    <h2>Kalender Tagihan — November 2026</h2>
+    <p class="muted">Hijau = sudah lunas · merah = belum dibayar · hari ini tanggal 26.</p>
+    <div class="cal">${cells.join('')}</div>
+  </section>`;
 }
 
 // ---------- Laporan ----------
@@ -327,5 +395,62 @@ export function renderReports() {
         <li><span>Selisih</span><strong class="num">${fmt(monthSpent('2026-11') - monthSpent('2026-10'))}</strong></li>
       </ul>
     </section>
-  </div>`;
+  </div>
+  ${ruleCard(month)}
+  ${momTable()}`;
+}
+
+// Aturan 50/30/20: kebutuhan ≤50% pemasukan, keinginan ≤30%, tabungan ≥20%.
+const NEEDS = ['rumah', 'listrik', 'belanja', 'transport', 'pendidikan', 'kesehatan'];
+const WANTS = ['makan', 'hiburan'];
+
+function ruleCard(month) {
+  const income = monthIncome(month);
+  const spent = monthSpent(month);
+  const needs = NEEDS.reduce((s, id) => s + categorySpent(month, id), 0);
+  const wants = WANTS.reduce((s, id) => s + categorySpent(month, id), 0);
+  const saved = income - spent;
+  const parts = [
+    { label: 'Kebutuhan (sewa, belanja, sekolah, transport…)', amount: needs, target: 50, good: pct(needs, income) <= 50 },
+    { label: 'Keinginan (makan di luar, hiburan)', amount: wants, target: 30, good: pct(wants, income) <= 30 },
+    { label: 'Tabungan (sisa pemasukan)', amount: saved, target: 20, good: pct(saved, income) >= 20 },
+  ];
+  return `
+  <section class="card" style="margin-top:14px" aria-label="Aturan 50/30/20">
+    <h2>Aturan 50/30/20 — ${esc(MONTH_LABELS[month])}</h2>
+    <p class="muted">Patokan populer: kebutuhan maksimal 50% pemasukan, keinginan 30%, dan minimal 20% ditabung.</p>
+    ${parts.map((p) => `
+    <div>
+      <div class="bar-row"><span>${p.label}</span>
+        <span class="num">${fmt(p.amount)} · ${pct(p.amount, income)}% <span class="muted">(target ${p.target}%)</span></span></div>
+      <div class="bar-track"><div class="bar-fill ${p.good ? '' : 'red'}" style="width:${Math.min(100, pct(p.amount, income))}%"></div></div>
+      <div class="progress-label"><span>${p.good ? '<span class="tag">Sesuai aturan</span>' : '<span class="tag bad">Di luar patokan</span>'}</span></div>
+    </div>`).join('')}
+  </section>`;
+}
+
+// Per kategori, tiga bulan berdampingan + perubahan November vs Oktober.
+function momTable() {
+  const months = ['2026-09', '2026-10', '2026-11'];
+  const body = CATEGORIES.map((c) => {
+    const vals = months.map((m) => categorySpent(m, c.id));
+    const d = vals[2] - vals[1];
+    const dp = vals[1] > 0 ? Math.round((d / vals[1]) * 100) : 0;
+    return `<tr><td><span class="swatch" style="background:${c.color}"></span> ${esc(c.name)}</td>
+      ${vals.map((v) => `<td class="num">${fmt(v)}</td>`).join('')}
+      <td class="num"><strong style="color:${d <= 0 ? 'var(--green)' : 'var(--red, #b3261e)'}">${d <= 0 ? '▼' : '▲'} ${fmt(Math.abs(d))} (${Math.abs(dp)}%)</strong></td></tr>`;
+  }).join('');
+  const totals = months.map((m) => monthSpent(m));
+  const dt = totals[2] - totals[1];
+  return `
+  <section class="card" style="margin-top:14px" aria-label="Perbandingan antar bulan per kategori">
+    <h2>Per Kategori — September vs Oktober vs November</h2>
+    <table>
+      <thead><tr><th>Kategori</th><th class="num">Sep 2026</th><th class="num">Okt 2026</th><th class="num">Nov 2026</th><th class="num">Nov vs Okt</th></tr></thead>
+      <tbody>${body}
+      <tr><td><strong>Total pengeluaran</strong></td>${totals.map((v) => `<td class="num"><strong>${fmt(v)}</strong></td>`).join('')}
+        <td class="num"><strong>${dt <= 0 ? '▼' : '▲'} ${fmt(Math.abs(dt))}</strong></td></tr></tbody>
+    </table>
+    <p class="muted">Pengeluaran turun tiga bulan berturut-turut: ${fmt(totals[0])} → ${fmt(totals[1])} → ${fmt(totals[2])}.</p>
+  </section>`;
 }

@@ -60,7 +60,7 @@ function render() {
   monthNext.disabled = idx >= MONTHS.length - 1;
   const counts = document.getElementById('foot-counts');
   if (counts) {
-    counts.textContent = `6 halaman · 9 alat · 8 kategori anggaran · 4 tujuan tabungan · ` +
+    counts.textContent = `6 halaman · 13 alat · 8 kategori anggaran · ${state.goals.length} tujuan tabungan · ` +
       `${state.transactions.length} transaksi · ${state.bills.length} tagihan · 2 grafik laporan`;
   }
   if (route === 'laporan') { drawTrendChart(); drawDonutChart(); }
@@ -94,7 +94,7 @@ function wireTransactionsPage() {
   document.getElementById('reset-data').addEventListener('click', () => {
     resetState();
     txFilter = { q: '', category: '' };
-    showToast('Data awal dikembalikan — 48 transaksi Keluarga Renaldy.');
+    showToast('Data awal dikembalikan — 71 transaksi Keluarga Renaldy.');
     render();
   });
   document.getElementById('apply-filter').addEventListener('click', () => {
